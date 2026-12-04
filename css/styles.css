@@ -572,3 +572,75 @@ body.playlist-fullscreen .playlist-lesson-list{padding-left:18px;padding-right:1
  body.playlist-fullscreen .playlist-lesson-list{padding:0 12px}
  body.playlist-fullscreen .playlist-lessons-head{padding:24px 16px 12px}
 }
+
+
+/* EduSphere light theme for playlist pages */
+.playlist-watch-page{
+  background:#f5f6ff!important;
+  color:var(--ink)!important;
+  box-shadow:0 10px 32px rgba(40,40,120,.08)!important;
+}
+.playlist-hero{background:#172554}
+.playlist-hero-shade{
+  background:linear-gradient(90deg,rgba(14,24,76,.88) 0%,rgba(24,35,105,.62) 52%,rgba(24,35,105,.08) 100%),
+             linear-gradient(0deg,rgba(14,24,76,.62),transparent 70%)!important;
+}
+.playlist-eyebrow{color:#cbd2ff}
+.playlist-hero h2,.playlist-lessons-head h3{color:#fff}
+.playlist-hero p{color:#edf0ff}
+.playlist-stats{color:#f3f4ff}
+.playlist-progress-track{background:#ffffff55}
+.playlist-progress-track span{background:linear-gradient(90deg,#7c8aff,#b49aff)}
+.playlist-progress-label{color:#e4e7ff}
+.playlist-play-btn{
+  background:linear-gradient(135deg,var(--blue),var(--violet))!important;
+  color:#fff!important;
+  box-shadow:0 8px 20px rgba(59,75,255,.24);
+}
+.playlist-icon-btn{
+  background:#ffffff!important;
+  color:var(--blue)!important;
+  border:1px solid #d9ddff!important;
+  box-shadow:0 3px 12px rgba(40,40,120,.10);
+}
+.playlist-lessons-head{background:#f5f6ff}
+.playlist-lessons-head h3{color:var(--navy)!important}
+.playlist-count{color:var(--muted)!important}
+.playlist-lesson-list{background:#f5f6ff}
+.playlist-lesson{
+  background:#fff!important;
+  border:1px solid #e5e7fb!important;
+  box-shadow:0 2px 8px rgba(40,40,120,.045);
+  color:var(--ink)!important;
+}
+.playlist-lesson:hover{background:#f9f9ff!important;border-color:#cdd2ff!important}
+.playlist-lesson.is-complete{background:#effaf5!important;border-color:#c8ebdb!important}
+.playlist-lesson-number{color:var(--blue)!important}
+.playlist-lesson-thumb{background:#e9eaff}
+.playlist-lesson-copy b{color:var(--navy)!important}
+.playlist-lesson-copy small{color:var(--muted)!important}
+.playlist-lesson-status{color:var(--blue)!important}
+.playlist-lesson.is-complete .playlist-lesson-status{color:var(--green)!important}
+.playlist-mark-btn,.playlist-remove-btn{
+  background:#eef0ff!important;
+  color:var(--blue)!important;
+  border:1px solid #d9ddff!important;
+}
+.playlist-mark-btn:hover{background:#e3e6ff!important}
+.playlist-watch-page .card{
+  background:#fff!important;color:var(--ink)!important;border-color:var(--line)!important;
+}
+.playlist-watch-page .form label{color:var(--ink)!important}
+.playlist-watch-page .page-sub{color:var(--muted)!important}
+.playlist-detail-shell{background:#f5f6ff}
+.playlist-back-btn{color:var(--blue)!important;background:#fff!important;border:1px solid #e2e5ff!important}
+body.playlist-fullscreen #view{background:#f5f6ff!important}
+body.playlist-fullscreen .playlist-detail-shell{background:#f5f6ff!important}
+body.playlist-fullscreen .playlist-watch-page{background:#f5f6ff!important}
+body.playlist-fullscreen #app .sidebar{display:none!important}
+body.playlist-fullscreen #app .app-main{padding:0!important}
+@media(max-width:700px){
+  .playlist-watch-page{border-radius:0!important}
+  .playlist-lessons-head{background:#f5f6ff}
+  .playlist-lesson-list{padding-bottom:22px}
+}
