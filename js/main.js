@@ -1,7 +1,7 @@
 // Entry point: public site behaviour + wiring.
 import { cfg, sb, $, $$, esc, toast } from './core.js';
 import { initAuth, openLogin, openRegister, logout } from './auth.js';
-import { initPortal } from './portal.js?v=20261119-login-shell-fix';
+import { initPortal } from './portal.js?v=20261204-shell-restore-light-playlist';
 import { getSubjects } from './data.js?v=20261120-homepage-cards';
 
 initPortal(); initAuth();
@@ -45,7 +45,7 @@ if (social.length) { $('#followBox').hidden = false; $('#followLinks').innerHTML
 
 // Installable app (PWA). Relative path so it works under /edusphere/ on GitHub Pages.
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  const reg = () => navigator.serviceWorker.register('./sw.js?v=20261119-shell-restore-4').catch(e => console.warn('Service worker not registered:', e.message));
+  const reg = () => navigator.serviceWorker.register('./sw.js?v=20261204-shell-restore-light-playlist').catch(e => console.warn('Service worker not registered:', e.message));
   // main.js starts after a top-level await, so 'load' may already have fired.
   if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg);
 }
