@@ -533,3 +533,18 @@ html.edusphere-app #app {
  .playlist-detail-shell .playlist-hero h2{font-size:28px}
  .playlist-back-btn{margin:0 0 10px 2px}
 }
+
+
+/* Dedicated playlist route: replace the card grid instead of appending details below it */
+.playlist-detail-open #playlistPageHeader,
+.playlist-detail-open #playlistCreateCard,
+.playlist-detail-open #playlistList{display:none!important}
+.playlist-detail-shell{width:100%;max-width:100%;margin:0 auto}
+.playlist-back-btn{display:inline-flex;align-items:center;gap:8px;margin:4px 0 14px;padding:10px 14px;border:1px solid #dedee8;border-radius:999px;background:#fff;color:#18213a;font:700 13px inherit;cursor:pointer}
+.playlist-back-btn:hover{background:#f2f3f8}
+#playlistDetail[hidden]{display:none!important}
+@media(max-width:700px){
+  .playlist-detail-shell{margin:0 -2px}
+  .playlist-back-btn{margin:0 0 10px 4px;min-height:42px}
+  .playlist-detail-open{padding-bottom:16px}
+}
