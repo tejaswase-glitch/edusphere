@@ -48,6 +48,7 @@ export function mountPortal() {
 }
 
 export function unmountPortal() {
+  document.body.classList.remove('playlist-fullscreen');
   token++; if (isRecording()) stopRecording(true);
   closeModal(); $('#confirmDlg').open && $('#confirmDlg').close();
   closeSidebar();
@@ -66,6 +67,9 @@ export async function go(id) {
   if (!state.profile) return;
   if (current === 'recorder' && id !== 'recorder' && isRecording() && !confirm('A recording is in progress. Leave this page and stop recording?')) return;
   if (current === 'recorder' && id !== 'recorder') stopRecording(true);
+  // Always restore the normal EduSphere shell before rendering another section.
+  // This prevents the focused playlist screen styles from leaking into Dashboard.
+  document.body.classList.remove('playlist-fullscreen');
   current = id; const my = ++token;
   $$('#sideNav button').forEach(b => { if (b.dataset.nav === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   closeSidebar();
