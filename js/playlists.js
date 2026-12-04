@@ -85,7 +85,7 @@ export async function playlistsView(el) {
       else { detail.style.removeProperty('display'); detail.hidden = true; }
     }
     el.classList.toggle('playlist-detail-open', show);
-    // A playlist is a focused, full-screen destination: hide the signed-in app header too.
+    // Keep the app shell state explicit so returning to Dashboard always restores it.
     document.body.classList.toggle('playlist-fullscreen', show);
     if (show) window.scrollTo({ top: 0, behavior: 'instant' });
     else window.scrollTo({ top: 0, behavior: 'smooth' });
