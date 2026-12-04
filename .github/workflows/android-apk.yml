@@ -1,5 +1,4 @@
 name: Build EduSphere Android APK
-# Rebuild APK after homepage subject-card admin update
 
 on:
   workflow_dispatch:
@@ -29,16 +28,33 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build EduSphere Android APK
-        working-directory: android
+      - name: Prepare permanent signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          gradle --no-daemon assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/EduSphere.apk
+          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing ANDROID_KEYSTORE_BASE64 repository secret" && exit 1)
+          mkdir -p "$RUNNER_TEMP/edusphere-signing"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/edusphere-signing/edusphere-release.jks"
+          test -s "$RUNNER_TEMP/edusphere-signing/edusphere-release.jks"
+
+      - name: Build signed EduSphere APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/edusphere-signing/edusphere-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo "Missing ANDROID_KEYSTORE_PASSWORD repository secret" && exit 1)
+          test -n "$ANDROID_KEY_PASSWORD" || (echo "Missing ANDROID_KEY_PASSWORD repository secret" && exit 1)
+          test -n "$ANDROID_KEY_ALIAS" || (echo "Missing ANDROID_KEY_ALIAS repository secret" && exit 1)
+          gradle --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/EduSphere.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: EduSphere-APK
-          path: android/app/build/outputs/apk/debug/EduSphere.apk
+          path: android/app/build/outputs/apk/release/EduSphere.apk
           if-no-files-found: error
           retention-days: 14
