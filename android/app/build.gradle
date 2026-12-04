@@ -6,13 +6,34 @@ android {
     namespace 'com.edusphere.app'
     compileSdk 35
 
+    signingConfigs {
+        release {
+            def keystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+            if (!keystorePath) {
+                throw new GradleException('ANDROID_KEYSTORE_PATH is required for release signing.')
+            }
+            storeFile file(keystorePath)
+            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            keyAlias System.getenv('ANDROID_KEY_ALIAS')
+            keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+        }
+    }
+
     defaultConfig {
         applicationId 'com.edusphere.app'
         minSdk 23
         targetSdk 34
-        versionCode 11
-        versionName '1.1.0'
+        versionCode 12
+        versionName '1.1.1'
     }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+
     dependencies {
         implementation 'androidx.core:core:1.15.0'
     }
