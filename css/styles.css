@@ -548,3 +548,27 @@ html.edusphere-app #app {
   .playlist-back-btn{margin:0 0 10px 4px;min-height:42px}
   .playlist-detail-open{padding-bottom:16px}
 }
+
+
+/* Playlist detail is a focused screen, not a panel inside the dashboard */
+body.playlist-fullscreen #app .topbar{display:none!important}
+body.playlist-fullscreen #app .app-main{margin:0!important;width:100%!important;min-width:0!important}
+body.playlist-fullscreen #app .view,
+body.playlist-fullscreen #app-main,
+body.playlist-fullscreen #view{padding:0!important;margin:0!important;max-width:none!important;width:100%!important}
+body.playlist-fullscreen #view{min-height:100dvh;background:#0d0d0f}
+body.playlist-fullscreen .playlist-detail-shell{max-width:none;width:100%;margin:0;padding:0;background:#0d0d0f}
+body.playlist-fullscreen .playlist-watch-page{margin:0!important;border-radius:0!important;min-height:100dvh;padding-bottom:28px;box-shadow:none}
+body.playlist-fullscreen .playlist-back-btn{position:absolute;z-index:8;top:16px;left:16px;margin:0;background:#1119;border:0;color:#fff;border-radius:50%;width:46px;height:46px;padding:0;justify-content:center;font-size:0}
+body.playlist-fullscreen .playlist-back-btn:before{content:'←';font-size:28px;line-height:1}
+body.playlist-fullscreen .playlist-hero{min-height:410px}
+body.playlist-fullscreen .playlist-hero-content{padding-top:72px}
+body.playlist-fullscreen .playlist-lesson-list{padding-left:18px;padding-right:18px}
+@media(max-width:700px){
+ body.playlist-fullscreen #app .app-main{padding:0!important}
+ body.playlist-fullscreen #view{padding:0!important}
+ body.playlist-fullscreen .playlist-hero{min-height:400px}
+ body.playlist-fullscreen .playlist-hero-content{padding:72px 20px 22px}
+ body.playlist-fullscreen .playlist-lesson-list{padding:0 12px}
+ body.playlist-fullscreen .playlist-lessons-head{padding:24px 16px 12px}
+}
