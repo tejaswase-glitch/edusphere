@@ -72,6 +72,9 @@ public class MainActivity extends Activity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        // Always fetch the latest EduSphere web app instead of reusing stale WebView HTTP cache.
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        webView.clearCache(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
@@ -157,8 +160,8 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (savedInstanceState == null) webView.loadUrl("https://tejaswase-glitch.github.io/edusphere/");
-        else webView.restoreState(savedInstanceState);
+        // Reload the live app on every launch so website and playlist fixes reach installed APKs.
+        webView.loadUrl("https://tejaswase-glitch.github.io/edusphere/?nativeRefresh=1.0.9");
 
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             if (splashView != null && !isFinishing()) {
