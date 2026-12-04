@@ -108,10 +108,38 @@ export async function playlistsView(el) {
     existingLectures = (data || []).filter(l => !videos.some(v => v.video_id === l.video_id));
   }
 
+  const progressKey = id => `edusphere:playlist-progress:${me}:${id}`;
+  const bookmarkKey = 'edusphere:playlist-bookmarks:' + me;
+  const readProgress = id => {
+    try { return JSON.parse(localStorage.getItem(progressKey(id)) || '{"completed":[],"last":""}'); }
+    catch { return { completed: [], last: '' }; }
+  };
+  const writeProgress = (id, patch) => {
+    const current = readProgress(id);
+    localStorage.setItem(progressKey(id), JSON.stringify({ ...current, ...patch }));
+  };
+  const readBookmarks = () => {
+    try { return JSON.parse(localStorage.getItem(bookmarkKey) || '[]'); }
+    catch { return []; }
+  };
+  function markComplete(id) {
+    const progress = readProgress(selected.id);
+    const completed = [...new Set([...(progress.completed || []), id])];
+    writeProgress(selected.id, { completed, last: id });
+    drawDetail();
+    toast('Lesson marked as complete.', 'good');
+  }
+
   function drawDetail() {
     if (!selected) return;
     const own = admin || selected.created_by === me;
     const visibleVideos = videos.filter(v => staff ? (own || v.is_published) : v.is_published);
+    const progress = readProgress(selected.id);
+    const completed = (progress.completed || []).filter(id => visibleVideos.some(v => v.id === id));
+    const doneCount = completed.length;
+    const percent = visibleVideos.length ? Math.round(doneCount / visibleVideos.length * 100) : 0;
+    const nextVideo = visibleVideos.find(v => !completed.includes(v.id)) || visibleVideos[0];
+    const isBookmarked = readBookmarks().includes(selected.id);
     const addPanel = staff && own ? `
       <div class="actions" style="margin:14px 0"><button class="btn btn-primary" type="button" data-act="showAddOptions">＋ Add Video</button></div>
       ${addMode === 'options' ? `<div class="card" style="margin:12px 0"><h3>Add a video</h3><div class="actions">
@@ -121,17 +149,41 @@ export async function playlistsView(el) {
       ${addMode === 'existing' ? existingPanel() : ''}
       ${addMode === 'new' ? newVideoPanel() : ''}
     ` : '';
-    $('#playlistDetail', el).innerHTML = `<section class="card" style="margin-top:18px">
-      <div class="row" style="align-items:center;gap:14px"><div class="main"><h2>${esc(selected.title)}</h2><p class="page-sub">${esc(selected.description || '')}</p></div>
-      <button class="btn btn-soft btn-sm" type="button" data-act="closePlaylist">Close</button></div>
+    $('#playlistDetail', el).innerHTML = `<section class="playlist-watch-page">
+      <div class="playlist-hero">
+        <img class="playlist-hero-image" src="${esc(selected.thumbnail_url || subjectArt(selected.courses?.title))}" alt="" loading="lazy">
+        <div class="playlist-hero-shade"></div>
+        <div class="playlist-hero-content">
+          <span class="playlist-eyebrow">EDUSPHERE COURSE PLAYLIST</span>
+          <h2>${esc(selected.title)}</h2>
+          <p>${esc(selected.courses?.title || 'Course')} ${selected.description ? ' · ' + esc(selected.description) : ''}</p>
+          <div class="playlist-stats"><span>${visibleVideos.length} lessons</span><span>${doneCount} completed</span></div>
+          <div class="playlist-progress-track"><span style="width:${percent}%"></span></div>
+          <div class="playlist-progress-label">${percent}% course progress</div>
+          <div class="playlist-hero-actions">
+            <button class="playlist-play-btn" type="button" data-act="playPlaylist" ${nextVideo ? '' : 'disabled'}>▶ <span>${doneCount ? 'Continue learning' : 'Play'}</span></button>
+            <button class="playlist-icon-btn" type="button" data-act="toggleBookmark" aria-label="${isBookmarked ? 'Remove bookmark' : 'Bookmark playlist'}" title="${isBookmarked ? 'Remove bookmark' : 'Bookmark playlist'}">${isBookmarked ? '🔖' : '♧'}</button>
+            <button class="playlist-icon-btn" type="button" data-act="closePlaylist" aria-label="Close playlist" title="Back to playlists">✕</button>
+          </div>
+        </div>
+      </div>
       ${addPanel}
-      <h3 style="margin-top:18px">Videos (${visibleVideos.length})</h3>
-      ${visibleVideos.length ? `<div class="lec-grid">${visibleVideos.map(v => `<article class="lec">
-        <button class="tn" type="button" data-act="watchPlaylistVideo" data-id="${esc(v.id)}"><img src="${esc(v.thumbnail_url || ytThumb(v.video_id))}" alt="" loading="lazy"></button>
-        <div class="bd"><h3>${esc(v.title)}</h3><small>${esc(v.description || '')}</small></div>
-        <div class="actions"><button class="btn btn-primary btn-sm" type="button" data-act="watchPlaylistVideo" data-id="${esc(v.id)}">Watch</button>
-        ${staff && own ? `<button class="btn btn-outline-danger btn-sm" type="button" data-act="removePlaylistVideo" data-id="${esc(v.id)}">Remove</button>` : ''}</div>
-      </article>`).join('')}</div>` : empty('No videos have been added to this playlist yet.')}</section>`;
+      <div class="playlist-lessons-head"><div><span class="playlist-eyebrow">YOUR LEARNING PATH</span><h3>Lessons</h3></div><span class="playlist-count">${doneCount} of ${visibleVideos.length} complete</span></div>
+      ${visibleVideos.length ? `<div class="playlist-lesson-list">${visibleVideos.map((v,i) => {
+        const isDone = completed.includes(v.id);
+        const isLast = progress.last === v.id;
+        return `<article class="playlist-lesson ${isDone ? 'is-complete' : ''}">
+          <button class="playlist-lesson-main" type="button" data-act="watchPlaylistVideo" data-id="${esc(v.id)}">
+            <span class="playlist-lesson-number">${isDone ? '✓' : String(i+1).padStart(2,'0')}</span>
+            <span class="playlist-lesson-thumb"><img src="${esc(v.thumbnail_url || ytThumb(v.video_id))}" alt="" loading="lazy"><i>▶</i></span>
+            <span class="playlist-lesson-copy"><b>${esc(v.title)}</b><small>${esc(v.description || 'Video lesson')}${isLast && !isDone ? ' · Last opened' : ''}</small></span>
+            <span class="playlist-lesson-status">${isDone ? 'Completed' : 'Watch'} <span>›</span></span>
+          </button>
+          ${!isDone ? `<button class="playlist-mark-btn" type="button" data-act="markPlaylistComplete" data-id="${esc(v.id)}">Mark complete</button>` : ''}
+          ${staff && own ? `<button class="playlist-remove-btn" type="button" data-act="removePlaylistVideo" data-id="${esc(v.id)}" aria-label="Remove lesson">⋯</button>` : ''}
+        </article>`;
+      }).join('')}</div>` : empty('No videos have been added to this playlist yet.')}
+    </section>`;
     const existingAddButton = $('[data-act="addExistingVideo"]', el);
     if (existingAddButton) existingAddButton.addEventListener('click', () => addExistingById(existingAddButton));
     const newForm = $('#newPlaylistVideoForm', el);
@@ -230,16 +282,21 @@ export async function playlistsView(el) {
   function watchVideo(id) {
     const v = videos.find(x => x.id === id);
     if (!v) return;
-    openModal(`<h2 id="modalTitle">${esc(v.title)}</h2>
-      <div class="actions" style="justify-content:flex-end"><button class="btn btn-soft btn-sm" id="playlistExpand" type="button">⛶ Full screen</button></div>
+    writeProgress(selected.id, { last: id });
+    openModal(`<div class="playlist-modal-title"><div><span class="playlist-eyebrow">NOW PLAYING</span><h2 id="modalTitle">${esc(v.title)}</h2></div><button class="btn btn-soft btn-sm" id="playlistExpand" type="button">⛶ Full screen</button></div>
       <div class="player playlist-player"><iframe title="${esc(v.title)}" src="https://www.youtube-nocookie.com/embed/${esc(v.video_id)}?rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen webkitallowfullscreen mozallowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-      ${v.description ? `<p>${esc(v.description)}</p>` : ''}`, {xl:true});
+      ${v.description ? `<p class="playlist-video-description">${esc(v.description)}</p>` : ''}
+      <div class="playlist-player-actions"><span>Remember to mark this lesson complete when you finish watching.</span><button class="btn btn-primary" id="playlistMarkComplete" type="button">✓ Mark as complete</button></div>`, {xl:true});
     const player = document.querySelector('#modalBody .playlist-player');
     const expand = document.querySelector('#playlistExpand');
     expand?.addEventListener('click', () => {
       const full = player.classList.toggle('playlist-player-fullscreen');
       expand.classList.toggle('playlist-expand-fixed', full);
       expand.textContent = full ? '✕ Exit full screen' : '⛶ Full screen';
+    });
+    document.querySelector('#playlistMarkComplete')?.addEventListener('click', () => {
+      markComplete(v.id);
+      document.querySelector('#modalDlg')?.close();
     });
   }
 
@@ -260,6 +317,20 @@ export async function playlistsView(el) {
     chooseNew: () => { addMode = 'new'; drawDetail(); },
     cancelAdd: () => { addMode = ''; drawDetail(); },
     watchPlaylistVideo: ({id}) => watchVideo(id),
+    playPlaylist: () => {
+      const progress = readProgress(selected.id);
+      const available = videos.filter(v => staff ? (admin || selected.created_by === me || v.is_published) : v.is_published);
+      const next = available.find(v => !(progress.completed || []).includes(v.id)) || available[0];
+      if (next) watchVideo(next.id);
+    },
+    markPlaylistComplete: ({id}) => markComplete(id),
+    toggleBookmark: () => {
+      const current = readBookmarks();
+      const next = current.includes(selected.id) ? current.filter(x => x !== selected.id) : [...current, selected.id];
+      localStorage.setItem(bookmarkKey, JSON.stringify(next));
+      drawDetail();
+      toast(next.includes(selected.id) ? 'Playlist bookmarked.' : 'Bookmark removed.', 'good');
+    },
     removePlaylistVideo: async ({id}) => {
       if (!await confirmDialog({title:'Remove this video from the playlist?', text:'The original Recorded Lecture will remain in EduSphere.', confirm:'Remove video'})) return;
       const {error} = await sb.from('playlist_videos').delete().eq('id', id);
