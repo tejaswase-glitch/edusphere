@@ -436,3 +436,82 @@ html.edusphere-app #app {
   right: 12px !important;
   z-index: 10002 !important;
 }
+
+
+/* YouTube-inspired EduSphere playlist detail screen */
+.playlist-watch-page{margin-top:18px;background:#0d0d10;color:#f5f5f7;border-radius:20px;overflow:hidden;padding-bottom:24px;box-shadow:0 16px 45px #10182718}
+.playlist-hero{position:relative;min-height:390px;display:flex;align-items:flex-end;isolation:isolate;background:#17171d;overflow:hidden}
+.playlist-hero-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.88);z-index:-2}
+.playlist-hero-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,6,10,.96) 0%,rgba(5,6,10,.78) 48%,rgba(5,6,10,.12) 100%),linear-gradient(0deg,rgba(5,6,10,.78),transparent 68%)}
+.playlist-hero-content{width:min(760px,100%);padding:38px 34px 30px}
+.playlist-eyebrow{display:block;color:#b6c4ff;font-size:10px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px}
+.playlist-hero h2{font-size:clamp(26px,4vw,42px);line-height:1.12;letter-spacing:-1.2px;color:#fff;margin:0 0 12px;font-weight:900}
+.playlist-hero p{color:#dedee6;font-size:13px;line-height:1.65;max-width:620px;margin:0 0 18px}
+.playlist-stats{display:flex;gap:18px;color:#e4e4ec;font-size:12px;font-weight:700;margin-bottom:10px}
+.playlist-progress-track{height:5px;background:#ffffff30;border-radius:20px;overflow:hidden;max-width:440px}
+.playlist-progress-track span{display:block;height:100%;background:#9aaaff;border-radius:20px;transition:width .25s}
+.playlist-progress-label{font-size:10px;color:#d0d0db;margin-top:6px}
+.playlist-hero-actions{display:flex;align-items:center;gap:10px;margin-top:20px}
+.playlist-play-btn{min-height:48px;min-width:190px;border:0;border-radius:30px;background:#fff;color:#111;padding:0 25px;display:inline-flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:900;cursor:pointer}
+.playlist-play-btn:disabled{opacity:.45;cursor:not-allowed}
+.playlist-icon-btn{height:48px;width:48px;border:1px solid #ffffff30;border-radius:50%;background:#ffffff20;color:#fff;font-size:19px;cursor:pointer}
+.playlist-lessons-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:28px 26px 13px}
+.playlist-lessons-head .playlist-eyebrow{margin-bottom:4px}
+.playlist-lessons-head h3{font-size:23px;color:#fff;margin:0;font-weight:900}
+.playlist-count{font-size:12px;color:#bfc0ca;white-space:nowrap}
+.playlist-lesson-list{padding:0 18px;display:grid;gap:7px}
+.playlist-lesson{display:flex;align-items:center;gap:8px;min-width:0;border-radius:12px;padding:8px 9px;background:#19191f;border:1px solid #282830;transition:background .18s,border-color .18s}
+.playlist-lesson:hover{background:#22222a;border-color:#41414d}
+.playlist-lesson.is-complete{background:#17221e;border-color:#294a3b}
+.playlist-lesson-main{display:flex;align-items:center;gap:13px;flex:1;min-width:0;text-align:left;background:transparent;border:0;color:inherit;padding:0;cursor:pointer}
+.playlist-lesson-number{width:25px;flex:0 0 25px;text-align:center;color:#aeb0bd;font-size:12px;font-weight:900}
+.playlist-lesson-thumb{position:relative;display:block;width:126px;aspect-ratio:16/9;flex:0 0 126px;border-radius:7px;overflow:hidden;background:#30303a}
+.playlist-lesson-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.playlist-lesson-thumb i{position:absolute;inset:0;display:grid;place-items:center;background:#0005;color:white;font-size:18px;font-style:normal;opacity:0;transition:opacity .18s}
+.playlist-lesson-main:hover .playlist-lesson-thumb i{opacity:1}
+.playlist-lesson-copy{display:grid;gap:5px;min-width:0}
+.playlist-lesson-copy b{font-size:14px;line-height:1.35;color:#f6f6f8;white-space:normal}
+.playlist-lesson-copy small{font-size:11px;line-height:1.4;color:#aeb0bc;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.playlist-lesson-status{display:flex;align-items:center;gap:7px;color:#c7c8d2;font-size:11px;white-space:nowrap;padding:0 8px}
+.playlist-lesson-status span{font-size:21px}
+.playlist-lesson.is-complete .playlist-lesson-status{color:#8dd5ad}
+.playlist-mark-btn,.playlist-remove-btn{border:1px solid #454550;background:#25252d;color:#dfe0e8;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+.playlist-mark-btn:hover{background:#30303b}
+.playlist-remove-btn{font-size:17px;padding:4px 9px}
+.playlist-modal-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.playlist-modal-title h2{margin:0;color:var(--ink)}
+.playlist-video-description{margin:12px 0;color:var(--muted);font-size:13px}
+.playlist-player-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.playlist-player-actions span{font-size:11px;color:var(--muted)}
+.playlist-watch-page .card{background:#19191f;color:#fff;border-color:#34343e}
+.playlist-watch-page .form label{color:#e7e7ed}
+.playlist-watch-page .page-sub{color:#c3c3ce}
+@media(max-width:700px){
+ .playlist-watch-page{margin:12px -2px 0;border-radius:14px}
+ .playlist-hero{min-height:390px}
+ .playlist-hero-shade{background:linear-gradient(0deg,rgba(5,6,10,.97) 0%,rgba(5,6,10,.72) 58%,rgba(5,6,10,.08) 100%)}
+ .playlist-hero-content{padding:28px 19px 22px}
+ .playlist-hero h2{font-size:29px}
+ .playlist-hero p{font-size:12px}
+ .playlist-play-btn{min-width:0;flex:1}
+ .playlist-icon-btn{width:46px;height:46px;flex:0 0 46px}
+ .playlist-lessons-head{padding:23px 15px 12px}
+ .playlist-lessons-head h3{font-size:20px}
+ .playlist-lesson-list{padding:0 9px;gap:6px}
+ .playlist-lesson{gap:5px;padding:8px 6px}
+ .playlist-lesson-main{gap:8px}
+ .playlist-lesson-number{width:20px;flex-basis:20px;font-size:10px}
+ .playlist-lesson-thumb{width:104px;flex-basis:104px}
+ .playlist-lesson-copy b{font-size:12px}
+ .playlist-lesson-copy small{font-size:10px}
+ .playlist-lesson-status{font-size:0;padding:0 3px}
+ .playlist-lesson-status span{font-size:20px}
+ .playlist-mark-btn{padding:7px 8px;font-size:9px}
+ .playlist-remove-btn{padding:3px 6px}
+ .playlist-modal-title{align-items:flex-start}
+}
+@media(max-width:390px){
+ .playlist-lesson-thumb{width:88px;flex-basis:88px}
+ .playlist-lesson-copy b{font-size:11px}
+ .playlist-mark-btn{max-width:70px;white-space:normal}
+}
