@@ -5,7 +5,7 @@ import { studentDashboard, profileView } from './student.js';
 import { adminDashboard, teacherDashboard, studentsView, teachersView, adminsView, auditView } from './admin.js?v=20261119-second-admin';
 import { coursesView } from './courses.js?v=20261120-gallery-upload-2';
 import { lecturesView } from './lectures.js';
-import { playlistsView } from './playlists.js?v=20261204-force-view-switch-3';
+import { playlistsView } from './playlists.js?v=20261204-playlist-fullscreen-final';
 import { materialsView } from './materials.js';
 import { classesView } from './classes.js?v=20261119-classroom-record';
 import { recorderView, stopRecording, isRecording } from './recorder.js';
