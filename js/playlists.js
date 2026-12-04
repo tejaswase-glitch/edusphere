@@ -73,12 +73,20 @@ export async function playlistsView(el) {
     const create = $('#playlistCreateCard', el);
     const list = $('#playlistList', el);
     const detail = $('#playlistDetail', el);
-    if (header) header.hidden = show;
-    if (create) create.hidden = show;
-    if (list) list.hidden = show;
-    if (detail) detail.hidden = !show;
+    // Inline !important deliberately overrides legacy page/card display rules.
+    [header, create, list].filter(Boolean).forEach(node => {
+      node.hidden = show;
+      if (show) node.style.setProperty('display', 'none', 'important');
+      else { node.style.removeProperty('display'); node.hidden = false; }
+    });
+    if (detail) {
+      detail.hidden = !show;
+      if (show) detail.style.setProperty('display', 'block', 'important');
+      else { detail.style.removeProperty('display'); detail.hidden = true; }
+    }
     el.classList.toggle('playlist-detail-open', show);
-    if (!show && list) list.scrollIntoView({behavior:'smooth', block:'start'});
+    if (show) window.scrollTo({ top: 0, behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   async function loadPlaylists() {
