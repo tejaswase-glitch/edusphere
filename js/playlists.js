@@ -28,10 +28,10 @@ export async function playlistsView(el) {
   let playlists = [], selected = null, videos = [], existingLectures = [];
   let addMode = '';
 
-  el.innerHTML = `<h1>Course Playlists</h1>
-    <p class="page-sub">${staff ? 'Organize your recorded YouTube lessons into course playlists.' : 'Watch recorded lessons grouped into playlists.'}</p>
+  el.innerHTML = `<header id="playlistPageHeader"><h1>Course Playlists</h1>
+    <p class="page-sub">${staff ? 'Organize your recorded YouTube lessons into course playlists.' : 'Watch recorded lessons grouped into playlists.'}</p></header>
     ${staff ? '<section class="card" id="playlistCreateCard"></section>' : ''}
-    <section id="playlistList"></section><section id="playlistDetail"></section>`;
+    <section id="playlistList"></section><section id="playlistDetail" hidden></section>`;
 
   if (staff) drawPlaylistForm();
 
@@ -68,6 +68,19 @@ export async function playlistsView(el) {
     finally { btn.disabled = false; }
   }
 
+  function showPlaylistDetailMode(show) {
+    const header = $('#playlistPageHeader', el);
+    const create = $('#playlistCreateCard', el);
+    const list = $('#playlistList', el);
+    const detail = $('#playlistDetail', el);
+    if (header) header.hidden = show;
+    if (create) create.hidden = show;
+    if (list) list.hidden = show;
+    if (detail) detail.hidden = !show;
+    el.classList.toggle('playlist-detail-open', show);
+    if (!show && list) list.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
   async function loadPlaylists() {
     loading($('#playlistList', el));
     const { data, error } = await sb.from('course_playlists')
@@ -89,9 +102,10 @@ export async function playlistsView(el) {
     selected = playlists.find(p => p.id === id);
     if (!selected) return;
     addMode = '';
+    showPlaylistDetailMode(true);
     $('#playlistDetail', el).innerHTML = '<section class="card"><p>Loading playlist videos…</p></section>';
     const { data, error } = await sb.from('playlist_videos').select('*').eq('playlist_id', id).order('sort_order').order('created_at');
-    if (error) { $('#playlistDetail', el).innerHTML = `<div class="note warn">${esc(error.message)}</div>`; return; }
+    if (error) { $('#playlistDetail', el).innerHTML = `<button class="playlist-back-btn" type="button" data-act="closePlaylist">← Back to playlists</button><div class="note warn">${esc(error.message)}</div>`; return; }
     videos = data || [];
     drawDetail();
     $('#playlistDetail', el).scrollIntoView({behavior:'smooth', block:'start'});
@@ -149,7 +163,9 @@ export async function playlistsView(el) {
       ${addMode === 'existing' ? existingPanel() : ''}
       ${addMode === 'new' ? newVideoPanel() : ''}
     ` : '';
-    $('#playlistDetail', el).innerHTML = `<section class="playlist-watch-page">
+    $('#playlistDetail', el).innerHTML = `<div class="playlist-detail-shell">
+      <button class="playlist-back-btn" type="button" data-act="closePlaylist">← Back to playlists</button>
+      <section class="playlist-watch-page">
       <div class="playlist-hero">
         <img class="playlist-hero-image" src="${esc(selected.thumbnail_url || subjectArt(selected.courses?.title))}" alt="" loading="lazy">
         <div class="playlist-hero-shade"></div>
@@ -183,7 +199,7 @@ export async function playlistsView(el) {
           ${staff && own ? `<button class="playlist-remove-btn" type="button" data-act="removePlaylistVideo" data-id="${esc(v.id)}" aria-label="Remove lesson">⋯</button>` : ''}
         </article>`;
       }).join('')}</div>` : empty('No videos have been added to this playlist yet.')}
-    </section>`;
+    </section></div>`;
     const existingAddButton = $('[data-act="addExistingVideo"]', el);
     if (existingAddButton) existingAddButton.addEventListener('click', () => addExistingById(existingAddButton));
     const newForm = $('#newPlaylistVideoForm', el);
@@ -303,7 +319,7 @@ export async function playlistsView(el) {
   await loadPlaylists();
   actions(el, {
     openPlaylist: ({id}) => openPlaylist(id),
-    closePlaylist: () => { selected = null; videos = []; $('#playlistDetail', el).innerHTML = ''; },
+    closePlaylist: () => { selected = null; videos = []; $('#playlistDetail', el).innerHTML = ''; showPlaylistDetailMode(false); },
     showAddOptions: () => { addMode = 'options'; drawDetail(); },
     chooseExisting: async () => {
       addMode = 'existing'; existingLectures = []; drawDetail();
@@ -343,7 +359,7 @@ export async function playlistsView(el) {
       if (!await confirmDialog({title:'Delete this playlist?', text:`"${p?.title || 'Playlist'}" and its playlist entries will be deleted. Original Recorded Lectures will remain unchanged.`, confirm:'Delete playlist'})) return;
       const {error} = await sb.from('course_playlists').delete().eq('id', id);
       if (error) return fail(error);
-      if (selected?.id === id) { selected = null; $('#playlistDetail', el).innerHTML = ''; }
+      if (selected?.id === id) { selected = null; $('#playlistDetail', el).innerHTML = ''; showPlaylistDetailMode(false); }
       toast('Playlist deleted.', 'good');
       await loadPlaylists();
     }
